@@ -113,24 +113,26 @@ searchInput.addEventListener('input', renderStudents);
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (!form.reportValidity()) return;
+  const isEditing = editingId !== null;
+  const currentId = editingId;
   const data = Object.fromEntries(new FormData(form).entries());
   data.yearLevel = Number(data.yearLevel);
   saveButton.disabled = true;
   saveButton.textContent = editingId ? 'Updating...' : 'Saving...';
   formError.textContent = '';
   try {
-    await apiRequest(editingId ? `${API}/${editingId}` : API, {
-      method: editingId ? 'PUT' : 'POST',
+    await apiRequest(isEditing ? `${API}/${currentId}` : API, {
+      method: isEditing ? 'PUT' : 'POST',
       body: JSON.stringify(data)
     });
     closeModal();
     await loadStudents();
-    showToast(editingId ? 'Student updated successfully.' : 'Student added successfully.');
+    showToast(isEditing ? 'Student updated successfully.' : 'Student added successfully.');
   } catch (error) {
     formError.textContent = error.message;
   } finally {
     saveButton.disabled = false;
-    saveButton.textContent = editingId ? 'Update student' : 'Save student';
+    saveButton.textContent = isEditing ? 'Update student' : 'Save student';
   }
 });
 
